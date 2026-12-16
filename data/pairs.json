@@ -1,0 +1,82 @@
+[
+  {
+    "source_herb": "石膏",
+    "target_herb": "知母",
+    "relation_type": "相须",
+    "mechanism": "同属清热，七情相须示例。",
+    "severity": "协同",
+    "citation": "https://www.yantai.gov.cn/art/2022/2/22/art_95351_3054789.html"
+  },
+  {
+    "source_herb": "大黄",
+    "target_herb": "芒硝",
+    "relation_type": "相须",
+    "mechanism": "通下作用同向，古方可见同用。",
+    "severity": "协同",
+    "citation": "https://www.yantai.gov.cn/art/2022/2/22/art_95351_3054789.html"
+  },
+  {
+    "source_herb": "全蝎",
+    "target_herb": "蜈蚣",
+    "relation_type": "相须",
+    "mechanism": "文献将息风止痉列为共性，毒性拦截优先。",
+    "severity": "协同",
+    "citation": "https://www.yantai.gov.cn/art/2022/2/22/art_95351_3054789.html"
+  },
+  {
+    "source_herb": "黄芪",
+    "target_herb": "茯苓",
+    "relation_type": "相使",
+    "mechanism": "黄芪补气，茯苓渗湿。相使示例中二者均涉及水湿。",
+    "severity": "协同",
+    "citation": "https://www.yantai.gov.cn/art/2022/2/22/art_95351_3054789.html"
+  },
+  {
+    "source_herb": "麻黄",
+    "target_herb": "桂枝",
+    "relation_type": "相须",
+    "mechanism": "在解表这一功效上有交集。",
+    "severity": "协同",
+    "citation": "https://www.yantai.gov.cn/art/2025/5/23/art_95621_3297467.html"
+  },
+  {
+    "source_herb": "茯苓",
+    "target_herb": "白术",
+    "relation_type": "相须",
+    "mechanism": "健脾与利湿的方解示例。",
+    "severity": "协同",
+    "citation": "https://sys01.lib.hkbu.edu.hk/cmed/cmfid/detail.php?id=F00159&lang=chs"
+  },
+  {
+    "source_herb": "白芍",
+    "target_herb": "炙甘草",
+    "relation_type": "经典药对",
+    "mechanism": "二味方收录于《伤寒论》芍药甘草汤，仅标记文献同现。",
+    "severity": "协同",
+    "citation": "https://zyj.beijing.gov.cn/sy/wxxw/201912/t20191219_1320497.html#:~:text=%E8%8A%8D%E8%8D%AF%E7%94%98%E8%8D%89%E6%B1%A4"
+  },
+  {
+    "source_herb": "泽泻",
+    "target_herb": "白术",
+    "relation_type": "经典药对",
+    "mechanism": "二味方收录于《金匮要略》泽泻汤，仅标记文献同现。",
+    "severity": "协同",
+    "citation": "https://zyj.beijing.gov.cn/sy/wxxw/201912/t20191219_1320497.html#:~:text=%E6%B3%BD%E6%B3%BB%E6%B1%A4"
+  },
+  {
+    "source_herb": "百合",
+    "target_herb": "地黄",
+    "relation_type": "经典药对",
+    "mechanism": "二味方收录于《金匮要略》百合地黄汤，仅标记文献同现。",
+    "severity": "协同",
+    "citation": "https://zyj.beijing.gov.cn/sy/wxxw/201912/t20191219_1320497.html#:~:text=%E7%99%BE%E5%90%88%E5%9C%B0%E9%BB%84%E6%B1%A4"
+  },
+  {
+    "source_herb": "黄芪",
+    "target_herb": "当归",
+    "relation_type": "经典药对",
+    "mechanism": "二味方收录于《内外伤辨惑论》当归补血汤，仅标记文献同现。",
+    "severity": "协同",
+    "citation": "https://zyj.beijing.gov.cn/sy/wxxw/201912/t20191219_1320497.html#:~:text=%E5%BD%93%E5%BD%92%E8%A1%A5%E8%A1%80%E6%B1%A4"
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "name": "bencao-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "compile": "tsc",
+    "validate": "node tools/validate.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "npm run validate && npm run compile && node tools/build.mjs",
+    "dev": "npm run build && node tools/serve.mjs",
+    "import": "node tools/import.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "typescript": "file:vendor/typescript-5.9.3.tgz"
+  }
+}

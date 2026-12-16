@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ext_guizhi_01",
+    "name": "桂枝汤",
+    "book": "伤寒论辩证广注",
+    "chapter": "卷之三 · 辩太阳病脉证并治法上",
+    "locator": "桂枝汤方",
+    "url": "https://zh.wikisource.org/zh-hans/%E5%82%B7%E5%AF%92%E8%AB%96%E8%BE%AF%E8%AD%89%E5%BB%A3%E6%B3%A8",
+    "evidence_level": "B · 公开转录，药名按原记载索引",
+    "members": [
+      {
+        "herb": "桂枝",
+        "original": "桂枝（去皮）"
+      },
+      {
+        "herb": "芍药"
+      },
+      {
+        "herb": "炙甘草",
+        "original": "甘草（炙）"
+      },
+      {
+        "herb": "生姜",
+        "original": "生姜（切）"
+      },
+      {
+        "herb": "大枣",
+        "original": "大枣（擘）"
+      }
+    ]
+  }
+]
