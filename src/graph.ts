@@ -4,7 +4,7 @@ import type {Graph} from './engine.ts'
 
 export const esc=(v:unknown)=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]!))
 export const inks:Record<string,string>={木:'#397b5e',火:'#b84c35',土:'#a87726',金:'#626c83',水:'#376c90',未定:'#83847b'}
-export const colors:Record<string,string>={禁忌:'#bb3e2e',慎用:'#cc731e',协同:'#198365',制衡:'#9a7d44',组成:'#638c90',猜想:'#9250aa',归属:'#aaa598',溯源:'#4b7161'}
+export const colors:Record<string,string>={禁忌:'#bb3e2e',慎用:'#cc731e',协同:'#198365',制衡:'#9a7d44',五行相生:'#508397',五行相克:'#91632e',组成:'#638c90',猜想:'#9250aa',归属:'#aaa598',溯源:'#4b7161'}
 type Node={id:string;x:number;y:number;size:number;label:string;kind:string;ink:string;tag:string}
 export type Stroke={a:string;b:string;type:string;title:string;info?:Edge;formula?:Formula;idea?:Idea;annotation?:string}
 export type Options={center:string;layers:boolean[];relation:string;matches:Set<string>|null;ideas:Idea[];page:number;compact?:boolean}
@@ -33,7 +33,7 @@ export function layout(g:Graph,opt:Options){
    // 同时有正向记录和风险记录时优先画出风险。详情面板保留全部关系。
    return list.filter(valid).sort((x,y)=>priority(x.severity)-priority(y.severity))[0]||(withTheory?g.theory(a,b).find(valid):undefined)
  }
- const edge=(p:Edge)=>add({a:p.source_herb,b:p.target_herb,type:p.severity,title:p.relation_type,info:p})
+ const edge=(p:Edge)=>add({a:p.source_herb,b:p.target_herb,type:p.relation_type.startsWith('五行')?p.relation_type:p.severity,title:p.relation_type,info:p})
  const book=(f:Formula,n:string)=>add({a:f.id,b:n,type:'组成',title:f.name+' · '+n,formula:f})
  function group(){
    // Five petals; every visible assignment can be inspected separately.

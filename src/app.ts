@@ -1,3 +1,4 @@
+import {treeIndex,entries,branches,leaf,treeScene,connect,passageMatch} from './tree.ts'
 import {derive,elements,flavors,organs,notice,normalize} from './model.ts'
 import type {Data,Formula,Herb,Edge,Idea} from './model.ts'
 import {createGraph} from './engine.ts'
@@ -7,6 +8,7 @@ const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.querySelector<T>
 const data:Data=JSON.parse($('#data').textContent!)
 const g=createGraph(data)
 const iconPaths:Record<string,string>={
+ tree:'M4 5H8V10H4ZM16 3H21V8H16ZM16 16H21V21H16ZM8 7H12V5.5H16M12 7V18.5H16',
  map:'M5 6L12 12L19 5M12 12L6 19M12 12L19 18 M3 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M17 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M4 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M17 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
  leaf:'M4 20Q6 12 17 7M6 16C0 7 12 5 20 3C21 17 15 21 6 16Z',
  book:'M3 5Q8 3 12 6Q16 3 21 5V20Q16 18 12 21Q8 18 3 20ZM12 6V20',
@@ -38,11 +40,14 @@ const fact=(k:string,x:string)=>`<div class="fact"><i>${k}</i><div>${x||'待核�
 const empty=(s:string)=>'<div class="empty">'+esc(s)+'</div>'
 const dialog=$<HTMLDialogElement>('#modal')
 const top=$('#top'),left=$('#left'),right=$('#right'),work=$('#workspace'),bottom=$('#bottom')
+right.tabIndex=-1
 const opts:Options={center:'黄芪',layers:[true,true,true,false],relation:'',matches:null,ideas:[],page:0}
-let view='图谱',q='',detail='药性',active=-1,selected:string[]=[],pregnancy=false,attempt=false
+let treeOpen='土',trail:string[]=[],folded=new Set<number>()
+const treeObserver=new ResizeObserver(()=>connect(work))
+let view='导图',q='',detail='药性',active=-1,selected:string[]=[],pregnancy=false,attempt=false
 let filters:Record<string,string>={},drawer='',pageNo=0,zoom=1,panX=0,panY=0,timer=0,menuIndex=0
 let model:ReturnType<typeof layout>,result:string[]=[]
-const defaultTypes=['十八反','十九畏','毒性叠加','相须','相使','经典药对','寒热相制','升降相逆','燥润相抵','补泻相反','五行相克']
+const defaultTypes=['十八反','十九畏','毒性叠加','相须','相使','经典药对','寒热相制','升降相逆','燥润相抵','补泻相反','五行相克','五行相生']
 const relTypes=[...new Set([...defaultTypes,...g.edges.map(e=>e.relation_type)])]
 const layerLabels=['五行基底','配伍禁忌','经典方剂','未载猜想']
 const allIds=[...g.byName.keys(),...g.byId.keys()]
@@ -51,7 +56,7 @@ const rank=(id:string)=>priorityNames.includes(id)?priorityNames.indexOf(id):-1+
 const searchIndex=new Map(allIds.map(id=>{
  const f=g.byId.get(id),h=g.byName.get(id),d=g.ontology.get(id)
  const text=f?[f.name,f.book,f.chapter,f.locator,f.mechanism,f.effect,...f.members.flatMap(m=>[m.herb,m.original])]:
- [id,h?.title,h?.latin,...h!.aliases,...h!.flavor,...h!.channels.map(n=>n+'经'),h?.nature,h?.action,h?.toxicity,d?.movement,...d!.primary,...d!.secondary,...(g.exact.get(id)||[]).flatMap(f=>[f.book,f.name]),...new Set(g.adj.get(id)?.flatMap(e=>[e.relation_type,e.severity]))]
+ [id,h?.title,h?.latin,g.profiles.get(id)?.origin,g.profiles.get(id)?.part,...h!.aliases,...h!.flavor,...h!.channels.map(n=>n+'经'),h?.nature,h?.action,h?.toxicity,d?.movement,...d!.primary,...d!.secondary,...(g.exact.get(id)||[]).flatMap(f=>[f.book,f.name]),...new Set(g.adj.get(id)?.flatMap(e=>[e.relation_type,e.severity]))]
  return [id,normalize(text.join('|'))]
 }))
 function theoryMatches(id:string,relation:string){
@@ -66,7 +71,10 @@ function refresh(){
  result=allIds.filter(id=>{
    const f=g.byId.get(id)
    if(view==='药材'&&f||view==='方剂'&&!f)return false
-   if(!searchRelation&&!words.every(t=>searchIndex.get(id)?.includes(t)))return false
+   if(!searchRelation){
+     const general=searchIndex.get(id)!
+     if(f?!passageMatch(g.patterns.get(id),words,general,!!filters.pulse):!words.every(t=>general.includes(t)))return false
+   }
    const rel=filters.relation||searchRelation||''
    if(filters.book&&f?.book!==filters.book)return false
    if(f)return !filters.element&&!filters.qi&&!filters.flavor&&!filters.channel&&!rel
@@ -77,8 +85,9 @@ function refresh(){
  result.sort((a,b)=>weight(a)-weight(b))
  opts.relation=filters.relation||searchRelation||''
  opts.matches=filt?new Set(result):null
- if(opts.relation){opts.layers[1]=true;opts.layers[2]=false}
+ if(opts.relation&&view!=='导图'){opts.layers[1]=true;opts.layers[2]=false}
  if(opts.matches&&result.length&&(!result.includes(opts.center)||term&&weight(result[0])<weight(opts.center))){
+   if(view==='导图')folded.clear()
    opts.center=result[0];detail=g.byId.has(opts.center)?'方解':'药性'
    if(g.byId.has(opts.center))opts.layers[2]=true
  }
@@ -88,30 +97,42 @@ function alertText(t:string){
  clearTimeout(timer);timer=window.setTimeout(()=>el.classList.remove('show'),3300)
 }
 function header(){
- top.innerHTML=`<div class="brand"><div class="stamp">本草<br>经纬</div><b>本草经纬</b></div><nav>${['图谱','药材','方剂'].map((v,i)=>btn('view',icon(['map','leaf','book'][i])+['知识图谱','药材总录','经典方库'][i],v,v===view?'on':'')).join('')}</nav>
- <div class="search">${icon('search')}<input id="query" aria-label="搜索图谱" autocomplete="off" placeholder="搜索药名、归经、方剂或典籍…" value="${esc(q)}"><kbd id="key">/</kbd><div id="results" hidden></div></div>${btn('help',icon('help',20)+'<span>数据说明</span>','','plain','数据与推演说明')}`
+ top.innerHTML=`<div class="brand"><div class="stamp">本草<br>经纬</div><b>本草经纬</b></div><nav>${['导图','图谱','药材','方剂'].map((v,i)=>btn('view',icon(['tree','map','leaf','book'][i])+['五行导图','知识图谱','药材总录','经典方库'][i],v,v===view?'on':'')).join('')}</nav>
+ <div class="search">${icon('search')}<input id="query" aria-label="搜索图谱" autocomplete="off" placeholder="搜索药名、方剂、证候或脉象…" value="${esc(q)}"><kbd id="key">/</kbd><div id="results" hidden></div></div>${btn('help',icon('help',20)+'<span>数据说明</span>','','plain','数据与推演说明')}`
+}
+function standardHits(){
+ const text=normalize(q)
+ return text?data.standards.filter(v=>[v.name,v.code].some(k=>normalize(k).includes(text))):[]
 }
 function suggestions(){
  const list=$('#results')
  if(!q.trim()){list.hidden=true;return}
  list.hidden=false
- list.innerHTML=`<div class="subtle">${result.length} 个匹配项 · 回车聚焦</div>`+result.slice(0,8).map((id,i)=>btn('pick',icon(g.byId.has(id)?'book':'leaf',16)+esc(label(id))+'<small>'+esc(g.byId.get(id)?.book||short(g.byName.get(id)?.category||''))+'</small>',id,i===menuIndex?'opt sel':'opt')).join('')+(!result.length?empty('没有匹配项，试试清除筛选。'):'')
+ const hits=standardHits()
+ list.innerHTML=`<div class="subtle">${result.length} 个图谱匹配项${result.length||hits.length?' · 回车聚焦':''}</div>`+result.slice(0,8).map((id,i)=>btn('pick',icon(g.byId.has(id)?'book':'leaf',16)+esc(label(id))+'<small>'+esc(g.byId.get(id)?.book||short(g.byName.get(id)?.category||''))+'</small>',id,i===menuIndex?'opt sel':'opt')).join('')+(hits.length?btn('lookupStandard',icon('list',16)+'饮片标准 · '+hits.length+' 项','','opt'):'')+(!result.length&&!hits.length?empty('没有匹配项，试试清除筛选。'):'')
 }
 const hook=(s:string)=>'<small>'+esc(s)+'</small>'
 function sidebar(){
+ if(view==='导图'){
+   left.innerHTML=treeIndex(g,result,opts.center,treeOpen,!!q.trim())
+   const cur=left.querySelector<HTMLElement>('.twig[aria-current=true]')
+   if(cur)cur.scrollIntoView({block:'nearest'})
+   return
+ }
  const count=data.herbs.filter(h=>h.no).length
  const block=(label:string,key:string,values:string[])=>`<div class="facet"><h4>${label}</h4><div class="chips">${values.map(v=>btn('filter',(key==='element'?`<i style="background:${inks[v]}"></i>`:'')+v,key+':'+v,filters[key]===v?'chosen':'')).join('')}</div></div>`
  const select=(key:string,caption:string,items:string[])=>`<label class="select">${caption}<select aria-label="${caption}" data-filter="${key}"><option value="">全部</option>${items.map(x=>`<option ${filters[key]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`
  left.innerHTML=`<div class="sideTitle">${icon('layers')}图层显示${btn('defaults','还原','','mini')}</div>
  ${layerLabels.map((v,i)=>`<div class="layer ${opts.layers[i]?'enabled':''}"><button ${attrs('toggle',String(i))} aria-pressed="${opts.layers[i]}">${icon(['leaf','pair','book','idea'][i])}${v}<span class="switch"></span></button>${btn('solo','单显',String(i),'solo','单独显示'+v)}</div>`).join('')}
  <div class="sideTitle separator">${icon('filter')}属性筛选${btn('reset','清空','','mini')}</div>
- ${view==='方剂'?select('book','出处典籍',[...new Set(data.formulas.map(f=>f.book))]):block('主五行','element',elements)+block('四气','qi','寒热温凉平'.split(''))+block('五味','flavor',flavors)+block('归经','channel',organs)+select('relation','关系类型',relTypes)}
- <div class="sideNote">${count} 个药典品名 · ${data.formulas.length} 首方<br>另有 ${data.herbs.length-count} 个古名与补充索引</div>`
+ ${view==='方剂'?select('book','出处典籍',[...new Set(data.formulas.map(f=>f.book))])+select('pulse','脉象',['有脉象摘词'])+'<p class="subtle">按原文检索，用空格组合关键词。不同条文不会合并检索。</p>':block('主五行','element',elements)+block('四气','qi','寒热温凉平'.split(''))+block('五味','flavor',flavors)+block('归经','channel',organs)+select('relation','关系类型',relTypes)}
+ <div class="sideNote">${count} 个药典品名 · ${data.formulas.length} 首方<br>另有 ${data.herbs.length-count} 个古名与补充索引<br><button data-act="standards">饮片标准索引 ↗</button></div>`
 }
 function detailHeader(label:string){return `<div class="sideTitle">${icon('info')}${label}${btn('closeaside',icon('close'),'','mobile mini','收起面板')}</div>`}
 function formDetails(f:Formula){
  return detailHeader('方剂详情')+`<div class="hero-title"><h1>${esc(f.name)}</h1>${tag('经典方')}</div>
  <p class="muted">《${esc(f.book)}》 · ${esc(f.chapter)}</p>
+ ${patternDetails(f)}
  ${title('组成 · '+f.members.length+' 项')}<div class="members">${f.members.map(m=>btn('pick',esc(m.original)+(m.original!==m.herb?hook('→ '+m.herb):'')+hook(m.kind==='原方'?m.role:m.kind),m.herb)).join('')}</div>
  ${title('病机与功效 · 编注')}<p>${esc(f.mechanism)}<br>${esc(f.effect)}</p>
  ${title('出处溯源')}<p>${esc(f.locator)}<br>${esc(f.evidence_level)}<br>${ext(f.url,'查阅原文与组成')}</p>
@@ -131,10 +152,10 @@ function herbDetails(h:Herb){
  const computed= d.score.filter(p=>p.reasons.length)
  const units=computed.reduce((a,b)=>a+b.reasons.length,0)
  const caution=g.high.has(h.name)||g.preg.has(h.name)
- return detailHeader('药材详情')+`<div class="herbhead"><div class="hero-title"><h1>${esc(h.name)}</h1>${tag(d.main,t)}${h.no?tag('药典收载'):tag('补充索引','#8f5127')}</div>
+ return detailHeader('药材详情')+`<div class="herbhead"><div class="hero-title"><h1>${esc(h.name)}</h1>${tag(d.primary.join('、')||'未定',t)}${h.no?tag('药典收载'):tag('补充索引','#8f5127')}</div>
  <small class="latin">${esc(h.latin||h.standard)}</small></div>
  <div class="tabs">${['药性','配伍','方剂'].map((s,i)=>btn('detail',s+(i?hook(String(i===1?near.length:fs.length)):''),s,detail===s?'on':'')).join('')}</div>
- ${detail==='配伍'?`<p>${esc(h.notes||'未见独立注意栏目，仍需核实。')}</p>`+edgesList(h.name):detail==='方剂'?title('含此药名的方剂')+(fs.length?fs.map(f=>btn('pick',esc(f.name)+hook('《'+f.book+'》')+icon('right',14),f.id,'relrow')).join(''):empty('当前目录未命中同名组成。')):`
+ ${detail==='配伍'?`<p>${esc(h.notes||'未见独立注意栏目，仍需核实。')}</p>`+btn('cycles','查看五行生克对照','','jump')+edgesList(h.name):detail==='方剂'?btn('coList','查看同方共现药材','','jump')+title('含此药名的方剂')+(fs.length?fs.map(f=>btn('pick',esc(f.name)+hook('《'+f.book+'》')+icon('right',14),f.id,'relrow')).join(''):empty('当前目录未命中同名组成。')):`
  ${fact('别名',esc(h.aliases.join('、')||'待核实'))}
  ${fact('性味',esc(h.nature.split(/[。；]/)[0]||h.qi))}
  ${fact('归经',h.channels.map(c=>tag(c+'经')).join(' ')||'待核实')}
@@ -143,6 +164,7 @@ function herbDetails(h:Herb){
  ${title('主功效 · '+short(h.category))}<p>${esc(h.action||'待核实')}</p>
  ${h.no&&(!h.action||!h.channels.length||!h.nature||h.name==='地黄')?'<p class="caution">'+(h.name==='地黄'?'原项区分鲜、生两种。此处功效仅摘首项，不代表所有饮片。':'转录字段不全，请按原条目复核。')+'</p>':''}
  ${h.notes?' <p class="caution">'+esc(h.notes)+'</p>':''}
+ ${profileDetails(h)}
  ${title('五行归属 · 推导')}
  <div class="weights">${computed.map(p=>`<i style="flex:${p.reasons.length};background:${inks[p.element]}"></i>`).join('')}</div>
  <div class="ratios">${computed.map(p=>`<span style="color:${inks[p.element]}">${p.element} ${Math.round(p.reasons.length/units*100)}%</span>`).join('')}</div>
@@ -157,13 +179,14 @@ function herbDetails(h:Herb){
 function showEdge(e:Edge){
  const audit=g.check([e.source_herb,e.target_herb])
  const related=audit.hits.filter(other=>other!==e)
- right.innerHTML=detailHeader('关系详情')+`<div class="hero-title">${tag(e.severity,colors[e.severity])}<h2>${esc(e.relation_type)}</h2></div>
+ right.innerHTML=detailHeader('关系详情')+`<div class="hero-title">${tag(e.relation_type.startsWith('五行')?'理论映射':e.severity,colors[e.severity])}<h2>${esc(e.relation_type)}</h2></div>
  <p>${jump(e.source_herb)} — ${jump(e.target_herb)}</p>
  ${audit.blocked?'<p class="caution">命中风险拦截。其他关系记录不能解除禁配。</p>':''}
+ ${audit.warnings.map(w=>'<p class="caution">'+esc(w)+'</p>').join('')}
  ${related.map(other=>btn('rel',tag(other.severity,colors[other.severity])+esc(other.relation_type)+icon('right',14),String(g.edges.indexOf(other)),'relrow')).join('')}
  ${title('关系解释')}<p>${esc(e.mechanism)}</p>
  ${[e.source_herb,e.target_herb].map(n=>{const h=g.byName.get(n)!;return title(n)+'<p>'+esc(h.nature||'性质待核实')+' '+esc(h.action)+'</p><p class="subtle">'+esc(g.ontology.get(n)?.trace)+'</p>'+ext(h.source,'查阅药材来源')}).join('')}
- ${title('依据')}${ext(e.citation,e.severity==='制衡'?'属性对照 · 见原始记录':'关系资料')}<p>${btn('setpair','送至沙盒检测',e.source_herb+'|'+e.target_herb,'primary wide')}</p>${btn('back','返回详情','','plain')}`
+ ${title('依据')}${ext(e.citation,e.relation_type.startsWith('五行')?'五行理论参考':e.severity==='制衡'?'属性对照 · 见原始记录':'关系资料')}<p>${btn('setpair','送至沙盒检测',e.source_herb+'|'+e.target_herb,'primary wide')}</p>${btn('back','返回详情','','plain')}`
  right.scrollTop=0;panel('right')
 }
 function ideaBox(t:Idea,i:number,show=true){
@@ -231,22 +254,37 @@ function catalog(){
  work.innerHTML=`<div class="catalog-head"><h2>${view==='药材'?'药材总录':'经典方库'}</h2>共 ${result.length} 条</div>
  <div class="catalog">${result.slice(pageNo*n,pageNo*n+n).map(id=>{
    const f=g.byId.get(id),h=g.byName.get(id),d=g.ontology.get(id)
-   const body=f?tag(f.members.length+' 项')+`<b>${esc(f.name)}</b><p>《${esc(f.book)}》</p>${hook(f.effect)}`:
-     tag(d!.main,inks[d!.main])+`<b>${esc(id)}</b><p>${esc(h!.nature||'性味待核实')}</p>${hook(short(h!.category))}`
+   const body=f?tag(f.members.length+' 项')+`<b>${esc(f.name)}</b><p>《${esc(f.book)}》</p>${hook(f.effect)+(g.patterns.get(id)?.pulse.length?'<br>'+tag('有脉象摘词','#8a4b42'):'')}`:
+     tag(d!.primary.join('、')||'未定',inks[d!.main])+`<b>${esc(id)}</b><p>${esc(h!.nature||'性味待核实')}</p>${hook(short(h!.category))}`
    return btn('pick',body,id,'entry')
  }).join('')||empty('未找到记录。请更换检索词或清除筛选。')}</div>
  <div class="pager">${btn('prev',icon('left'),'','square','上一页')} ${total?pageNo+1:0} / ${total} ${btn('next',icon('right'),'','square','下一页')}</div>`
 }
-function content(){active=-1;if(view==='图谱')canvas();else catalog();details()}
+function content(){
+ active=-1
+ treeObserver.disconnect()
+ if(view==='导图'){
+   work.innerHTML=result.length?treeScene(g,opts.center,trail,folded):'<div class="nomatch">'+(standardHits().length?btn('lookupStandard','查阅饮片标准 · '+standardHits().length+' 项','','jump'):'未找到相关条目')+'<br>'+btn('reset','清除检索','','jump')+'</div>'
+   if(result.length){
+     treeObserver.observe(work.querySelector('.canopy')!);connect(work)
+   }
+ }else if(view==='图谱')canvas()
+ else catalog()
+ if(!result.length)right.innerHTML=empty('没有匹配条目。')
+ else details()
+}
 function render(headerToo=true){
  if(headerToo)header()
- refresh();sidebar();content();tray()
+ refresh()
+ if(view==='导图'&&q.trim())treeOpen=g.byId.has(opts.center)?'方':g.ontology.get(opts.center)!.main
+ sidebar();content();tray()
 }
 function panel(name=''){
  drawer=name;document.body.dataset.panel=drawer
 }
 function focusOn(id:string,show=true){
  if(!g.byName.has(id)&&!g.byId.has(id))return
+ if(view==='导图'){treePick(id);return}
  dialog.close();panel();q='';view='图谱';filters={};opts.center=id;opts.page=0;detail='药性'
  if(g.byId.has(id))opts.layers=[true,true,true,false]
  else if(opts.layers[3]||!opts.layers[1]&&!opts.layers[2])opts.layers=[true,true,true,false]
@@ -265,6 +303,7 @@ function modal(head:string,body:string,wide=false){
  dialog.className=wide?'broad':''
  dialog.innerHTML=`<div class="modalHead"><h2>${head}</h2>${btn('dismiss',icon('close',19),'','square','关闭')}</div>${body}`
  if(!dialog.open)dialog.showModal()
+ if(!wide)dialog.scrollTop=0
 }
 function add(n:string){
  if(selected.includes(n))selected=selected.filter(x=>x!==n)
@@ -314,9 +353,11 @@ function box(focus=false){
 
 function help(){
  modal('数据与推演说明',`<div class="explainer"><p class="caution">${notice}</p>
+ ${title('五行导图 · 从药材到方证')}<p>左侧展开五行分组，选药名后点分支标题查看全部条目。经典方剂可继续展开到证候和脉象，点上方路径返回。方证词条只记录目录引文中的关键词，按条或片段分组。搜索框可输入「无汗 脉浮紧」检索同段关键词。</p>
+ <p>${data.profiles.length} 条档案，${data.patterns.length} 首方有证候索引，${data.patterns.filter(p=>p.pulse.length).length} 首有脉象摘词。未摘录不代表原书没有。${btn('standards','查阅 '+data.standards.length+' 项饮片标准','','jump')} 标准和药典目录不涵盖所有市售品种。</p>
  ${title('第一层 · 药性基底')}<p>${ext(data.sources.official,'2025 年版中国药典一部目录')} 核对 616 个单列品名。属性取自 ${ext(data.sources.open,'OpenPhar 转录')}，大黄、苦杏仁缺项另附大学数据库依据。未逐字核对全部正文。缺项和未标明均不能视为无毒。总录含 ${data.herbs.length-616} 个额外索引或导入项。异名包含保守检索对照，不保证为同一基原。</p>
  <p>酸木、苦火、甘土、辛金、咸水。肝胆木、心小肠火、脾胃土、肺大肠金、肾膀胱水。每项一票，淡、涩、三焦、心包不计票。保留同分并列。主功效分类通常取功能首项。</p>
- ${title('第二层 · 配伍关系')}<p>${ext(data.sources.db,'DB4403/T 142—2021 附录 C、D、E')}。传统反畏、相关炮制品的保守扩展以及重点毒性叠加均按项目禁配拦截。妊娠警示单列。${ext(data.sources.pair,'相须相使示例')}。金木生克、寒热和升降等属性对冲仅属理论对照。</p>
+ ${title('第二层 · 配伍关系')}<p>${ext(data.sources.db,'DB4403/T 142—2021 附录 C、D、E')}。传统反畏、相关炮制品的保守扩展以及重点毒性叠加均按项目禁配拦截。妊娠警示单列。${ext(data.sources.pair,'相须相使示例')}。五行生克、寒热和升降仅属理论对照。五行生克按单一主属推导，遇并列不推导。</p>
  ${title('第三层 · 方源与猜想')}<p>${ext(data.sources.classic,'国家中医药管理局首批名方目录')}。当前共 ${data.formulas.length} 首方，角色来自各方所列方解。病机与功效为学习性编注，有待逐项复核。虚线表示猜想，实线按图例表示已收录或规则推导关系。查重覆盖库内方剂和 ${data.pairs.length} 条收录边，无法证明历史首创。</p>
  <p>可拖动画布，滚轮缩放，按 / 搜索。按节点聚焦，点击连线查解释。单显五行基底查看分组，筛选关系类型查看更多理论边。</p></div>`)
 }
@@ -324,13 +365,104 @@ function clean(){filters={};q='';opts.matches=null;opts.relation='';opts.page=pa
 function matchDialog(){
  modal('匹配条目 · '+result.length,`<div class="explainer">${result.map(id=>btn('selectMatch',esc(label(id))+hook(g.byId.get(id)?.book||short(g.byName.get(id)?.category||''))+icon('right',15),id,'relrow')).join('')}</div>`)
 }
+function treePick(id:string,back=false){
+ if(!back&&opts.center!==id)trail=[...trail.slice(-11),opts.center]
+ if(g.byName.has(id)){
+   const d=g.ontology.get(id)!
+   if(!d.primary.includes(treeOpen))treeOpen=d.main
+ }else if(treeOpen==='方')treeOpen=''
+ dialog.close();panel();clean();folded.clear();opts.center=id;detail='药性';render()
+}
+function patternDetails(f:Formula){
+ const parts=entries(g.patterns.get(f.id))
+ if(!parts.length)return title('方证摘词')+empty('待核实，请查原文。')
+ return title('方证摘词 · 目录引文')+parts.map(t=>`<section class="quote"><b>${esc(t.label)}</b>
+ <p><strong>证候</strong>${esc(t.symptoms.join('、')||'本段未摘录')}</p>
+ <p><strong>脉象</strong>${esc(t.pulse.join('，')||'本段未摘录')}</p></section>`).join('')+
+ '<p class="subtle">按原文语境分列，仅供检索。摘词省略上下文和部分条件，不能据此辨证选方。</p>'+ext(f.url,f.locator)
+}
+function profileDetails(h:Herb){
+ const p=g.profiles.get(h.name)
+ const links=data.standards.filter(s=>s.herb===h.name)
+ return (p?title('药材档案 · 转录摘词')+
+   fact('基原',esc(p.origin))+fact('部位',esc(p.part))+fact('炮制词',esc(p.processing))+
+   fact('主治词',esc(p.indications.join('、')))+
+   '<p class="subtle">部位含形态信息。炮制词不代表步骤。主治仅摘录首组部分关键词。</p>'+
+   (p.caution&&p.caution!==h.notes?'<p class="caution">'+esc(p.caution)+'</p>':'')+ext(p.source,'核对转录条目'):'')+
+   (links.length?btn('standards','关联饮片标准 · '+links.length,h.name,'jump'):'')
+}
+function filterList(value:string){
+ let visible=0
+ for(const el of dialog.querySelectorAll<HTMLElement>('.browseRows > *')){
+   el.hidden=!normalize(el.textContent||'').includes(normalize(value))
+   if(!el.hidden)visible++
+ }
+ const num=dialog.querySelector('#withinCount')
+ if(num)num.textContent=visible+' 项'
+}
+function browse(name:string,note:string,rows:string[],caption='搜索列表'){
+ modal(esc(name),`<div class="explainer"><p class="subtle">${esc(note)}</p>
+ ${rows.length>6?`<div class="finder"><input id="within" autocomplete="off" aria-label="${caption}" placeholder="${caption}"><small id="withinCount">${rows.length} 项</small></div>`:''}
+ <div class="browseRows">${rows.join('')||empty('本库暂无可展示的记录。')}</div></div>`)
+ dialog.scrollTop=0
+}
+function standards(n:string,search=''){
+ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'})
+ const rows=data.standards.filter(s=>!n||s.herb===n).map(s=>
+  `<div class="standard"><strong>${esc(s.name)}</strong> ${tag(s.batch)}
+  ${s.date>today?tag('未到实施日','#a54c30'):''}<br>${hook('批件号 '+s.code+' · 实施日 '+s.date)}<br>${ext(s.url,'查看目录')} ${s.herb?jump(s.herb,'药材索引'):hook('药材关联待核')}</div>`)
+ browse((n?n+' · ':'')+'饮片标准索引','收录部分全国中药饮片炮制规范。实施日按目录列示，状态按设备日期提示。此处仅作标准检索，不代表在售清单，也不沿用相关药材的配伍判断。',rows,'检索品名、批件号、年份')
+ if(search){$<HTMLInputElement>('#within').value=search;filterList(search)}
+}
+function branchList(i:number){
+ const b=branches(g,opts.center)[i]
+ if(g.byId.has(opts.center)&&i!==1){action('passages','');return}
+ browse(label(opts.center)+' · '+b.label,b.note,b.items.map(leaf))
+}
+function showCycle(text:string){
+ const c=opts.center
+ const rows=data.herbs.filter(h=>g.cycleOf(c,h.name)===text).map(h=>{
+   const x=g.check([c,h.name])
+   return btn('compare',esc(h.name)+hook(g.ontology.get(h.name)!.main+' · '+h.qi)+
+    (x.blocked?tag('风险拦截','#ae3d31'):x.warnings.length?tag('有提示','#945a25'):'')+icon('right',14),h.name,'relrow')
+ })
+ browse(c+' · '+text,'仅比较主属唯一的药材，按目录顺序显示。点击查看双边映射与风险提示。相生不能证明可合用，相克也不是禁忌判定。',rows,'在本组搜索药名')
+}
+function showCo(peer:string){
+ const c=opts.center
+ const forms=g.occurrences(c).find(x=>x.peer===peer)!.forms
+ const risk=g.check([c,peer]).blocked?'命中风险拦截。':''
+ browse(c+'与'+peer+' · 同现 '+forms.length+' 首',risk+'同名组成统计，含制法另见或备选项。不能证明安全或协同。',forms.map(f=>{
+   const kinds=[c,peer].map(n=>n+' · '+f.members.find(m=>m.herb===n)!.kind)
+   return btn('pick',esc(f.name)+hook(kinds.join(' / '))+icon('right',14),f.id,'relrow')
+ }))
+}
 function action(act:string,val:string){
  switch(act){
+ case 'network':view='图谱';focusOn(opts.center,false);break
+ case 'treeGroup':treeOpen=treeOpen===val?'':val;sidebar();break
+ case 'treeBack':{const id=trail.at(-Number(val));trail=trail.slice(0,-Number(val));if(id)treePick(id,true);break}
+ case 'rootDetails':detail='药性';details();panel('right');if(innerWidth>1000){right.animate([{background:'#e4eee2'},{background:'#fffefa'}],500);right.focus()}break
+ case 'branch':branchList(+val);break
+ case 'fold':if(folded.has(+val))folded.delete(+val);else folded.add(+val);content();break
+ case 'lookupStandard':$('#results').hidden=true;standards('',q);break
+ case 'standards':standards(val);break
+ case 'cycles':branchList(0);break
+ case 'cycle':showCycle(val);break
+ case 'compare':dialog.close();showEdge(g.theory(opts.center,val).find(e=>e.relation_type.startsWith('五行'))!);break
+ case 'coList':branchList(2);break
+ case 'co':showCo(val);break
+ case 'passages':modal(esc(label(opts.center))+' · 分条核对','<div class="explainer">'+patternDetails(g.byId.get(opts.center)!)+'</div>');dialog.scrollTop=0;break
+
  case 'matches':matchDialog();break
  case 'selectMatch':dialog.close();opts.center=val;detail='药性';opts.page=0;resetPan();content();break
  case 'pick':focusOn(val);break
- case 'view':view=val;clean();panel();render();break
- case 'reset':clean();render();break
+ case 'view':
+   view=val;clean();panel();trail=[];folded.clear()
+   if(view==='导图')treeOpen=g.ontology.get(opts.center)?.main||''
+   if(view==='图谱')opts.layers=[true,true,true,false]
+   render();break
+ case 'reset':clean();treeOpen=g.ontology.get(opts.center)?.main||'土';render();break
  case 'defaults':case 'center':clean();opts.layers=[true,true,true,false];if(act==='center'){opts.center='黄芪';detail='药性'}render();break
  case 'filter':{
   const [k,v]=val.split(':');if(filters[k]===v||!v)delete filters[k];else filters[k]=v
@@ -353,7 +485,7 @@ function action(act:string,val:string){
   else{const pages=Math.max(1,Math.ceil(result.length/24));pageNo=(pageNo+pages+plus)%pages;catalog()}
   break
  }
- case 'detail':detail=val;details();break
+ case 'detail':dialog.close();detail=val;panel('right');details();break
  case 'back':details();break
  case 'rel':dialog.close();showEdge(g.edges[+val]);break
  case 'balance':dialog.close();showEdge(g.check(selected,pregnancy).balances[+val]);break
@@ -399,7 +531,9 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{
  const el=e.target as HTMLInputElement
  if(el.id==='herbFind')menu()
+ if(el.id==='within')filterList(el.value)
  if(el.id==='query'){
+   trail=[];folded.clear()
    if(opts.layers[3])opts.layers=[true,true,true,false]
    q=el.value;opts.page=pageNo=menuIndex=0;resetPan();render(false);suggestions()
  }
@@ -409,8 +543,10 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!dialog.open){$('#results').hidden=true;panel();if(q)action('reset','')}
  if(e.key==='/'&&!dialog.open&&t.tagName!=='INPUT'){e.preventDefault();$<HTMLInputElement>('#query').select()}
  if(t.id==='query'&&!e.isComposing){
+   if(e.key==='Enter')e.preventDefault()
    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();menuIndex=Math.max(0,Math.min(7,result.length-1,menuIndex+(e.key==='ArrowDown'?1:-1)));suggestions()}
-   if(e.key==='Enter'&&result[menuIndex]){if(opts.relation){$('#results').hidden=true;return}focusOn(result[menuIndex])}
+   if(e.key==='Enter'&&!result.length&&standardHits().length){action('lookupStandard','');return}
+   if(e.key==='Enter'&&result[menuIndex]){if(opts.relation&&view!=='导图'){$('#results').hidden=true;return}focusOn(result[menuIndex])}
  }
  if(t.id==='herbFind'&&e.key==='Enter'&&!e.isComposing)document.querySelector<HTMLButtonElement>('#addList button')?.click()
  if((e.key==='Enter'||e.key===' ')&&t.hasAttribute('tabindex')&&t.matches('[data-node],[data-line]')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}

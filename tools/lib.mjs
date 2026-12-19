@@ -4,8 +4,8 @@ import {createGraph} from '../src/engine.ts'
 import {flavors,organs,normalize} from '../src/model.ts'
 export const read=key=>JSON.parse(fs.readFileSync('data/'+key+'.json','utf8'))
 export function dataset(ext=read('extensions')){
- const data={rules:read('rules'),sources:read('sources')}
- for(const key of ['herbs','formulas','pairs'])data[key]=[...read(key),...ext[key]]
+ const data={standards:read('standards'),rules:read('rules'),sources:read('sources')}
+ for(const key of ['herbs','formulas','pairs','patterns','profiles'])data[key]=[...read(key),...(ext[key]??[])]
  return data
 }
 export function verify(data){
@@ -46,6 +46,33 @@ export function verify(data){
    for(const m of f.members){
      ref(m.herb);str(m.original);str(m.kind);str(m.role)
      assert(/^(待核实|[君臣佐使]{1,3})$/.test(m.role)&& (m.role==='待核实'||f.roleURL),'角色缺来源 '+f.name)
+   }
+ }
+ const codes=new Set()
+ for(const s of data.standards){
+   str(s.code);str(s.batch);str(s.name);url(s.url)
+   assert(!codes.has(s.code),'重复标准编号 '+s.code);codes.add(s.code)
+   if(s.herb!=='')ref(s.herb)
+   assert(/^\d{4}-\d{2}-\d{2}$/.test(s.date)&&new Date(s.date).toISOString().startsWith(s.date),'实施日期无效')
+ }
+ const profileNames=new Set(),patternIds=new Set()
+ for(const x of data.profiles){
+   ref(x.name);assert(!profileNames.has(x.name),'重复药材资料 '+x.name);profileNames.add(x.name)
+   assert.equal(x.source,data.herbs.find(h=>h.name===x.name).source,'资料来源与药材不符 '+x.name)
+   for(const k of ['origin','part','processing','caution'])if(x[k]!=='')str(x[k],k)
+   list(x.indications)
+ }
+ for(const x of data.patterns){
+   const f=data.formulas.find(v=>v.id===x.id)
+   assert(f&&!patternIds.has(x.id),'方证缺少对应方或重复 '+x.id);patternIds.add(x.id)
+   assert.equal(x.url,f.url,'方证出处链接不符');assert.equal(x.source,f.locator,'方证条目不符')
+   list(x.symptoms);list(x.pulse)
+   if(x.passages){
+     assert(Array.isArray(x.passages)&&x.passages.length)
+     for(const part of x.passages){
+       str(part.label);list(part.symptoms,x.symptoms);list(part.pulse,x.pulse)
+     }
+     for(const field of ['symptoms','pulse'])assert.deepEqual(new Set(x.passages.flatMap(part=>part[field])),new Set(x[field]),'分条关键词不全 '+f.name)
    }
  }
  const graph=createGraph(data)

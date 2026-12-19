@@ -1,0 +1,538 @@
+[
+  {
+    "name": "醋五味子",
+    "herb": "五味子",
+    "code": "ZGB2024-64",
+    "date": "2025-12-27",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "焦山楂",
+    "herb": "山楂",
+    "code": "ZGB2024-62",
+    "date": "2025-12-27",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "盐车前子",
+    "herb": "车前子",
+    "code": "ZGB2024-65",
+    "date": "2025-12-27",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "炒山楂",
+    "herb": "山楂",
+    "code": "ZGB2024-61",
+    "date": "2025-12-27",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "酒女贞子",
+    "herb": "女贞子",
+    "code": "ZGB2024-63",
+    "date": "2025-12-27",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "炒决明子",
+    "herb": "决明子",
+    "code": "ZGB2024-67",
+    "date": "2025-12-27",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "炒九香虫",
+    "herb": "九香虫",
+    "code": "ZGB2024-60",
+    "date": "2025-12-27",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "炒牛蒡子",
+    "herb": "牛蒡子",
+    "code": "ZGB2024-66",
+    "date": "2025-12-27",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "香橼",
+    "herb": "香橼",
+    "code": "ZGB2025-45",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "小茴香",
+    "herb": "小茴香",
+    "code": "ZGB2025-56",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "茯苓",
+    "herb": "茯苓",
+    "code": "ZGB2025-43",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "芥子",
+    "herb": "芥子",
+    "code": "ZGB2025-48",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "诃子",
+    "herb": "诃子",
+    "code": "ZGB2025-50",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "炒白扁豆",
+    "herb": "白扁豆",
+    "code": "ZGB2025-58",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "蜜款冬花",
+    "herb": "款冬花",
+    "code": "ZGB2025-52",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "白扁豆",
+    "herb": "白扁豆",
+    "code": "ZGB2025-57",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "榼藤子",
+    "herb": "榼藤子",
+    "code": "ZGB2025-41",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "炒酸枣仁",
+    "herb": "酸枣仁",
+    "code": "ZGB2025-47",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "桃仁",
+    "herb": "桃仁",
+    "code": "ZGB2025-54",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "郁李仁",
+    "herb": "郁李仁",
+    "code": "ZGB2025-44",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "昆布",
+    "herb": "昆布",
+    "code": "ZGB2025-42",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "山萸肉",
+    "herb": "山茱萸",
+    "code": "ZGB2025-60",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "益智仁",
+    "herb": "益智",
+    "code": "ZGB2025-49",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "僵蚕",
+    "herb": "僵蚕",
+    "code": "ZGB2025-55",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "稻芽",
+    "herb": "稻芽",
+    "code": "ZGB2025-59",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "金樱子肉",
+    "herb": "金樱子",
+    "code": "ZGB2025-61",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "款冬花",
+    "herb": "款冬花",
+    "code": "ZGB2025-51",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "酸枣仁",
+    "herb": "酸枣仁",
+    "code": "ZGB2025-46",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "陈皮",
+    "herb": "陈皮",
+    "code": "ZGB2025-53",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "木香",
+    "herb": "木香",
+    "code": "ZGB2025-66",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "益母草",
+    "herb": "益母草",
+    "code": "ZGB2025-79",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "广藿香",
+    "herb": "广藿香",
+    "code": "ZGB2025-75",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "半边莲",
+    "herb": "半边莲",
+    "code": "ZGB2025-77",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "续断",
+    "herb": "续断",
+    "code": "ZGB2025-68",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "北沙参",
+    "herb": "北沙参",
+    "code": "ZGB2025-76",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "川芎",
+    "herb": "川芎",
+    "code": "ZGB2025-65",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "羌活",
+    "herb": "羌活",
+    "code": "ZGB2025-67",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "石菖蒲",
+    "herb": "石菖蒲",
+    "code": "ZGB2025-80",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "紫苏叶",
+    "herb": "紫苏叶",
+    "code": "ZGB2025-78",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "高良姜",
+    "herb": "高良姜",
+    "code": "ZGB2025-131",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "盐续断",
+    "herb": "续断",
+    "code": "ZGB2025-69",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "厚朴",
+    "herb": "厚朴",
+    "code": "ZGB2025-132",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "生地黄",
+    "herb": "地黄",
+    "code": "ZGB2025-70",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "茜草",
+    "herb": "茜草",
+    "code": "ZGB2025-73",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "茜草炭",
+    "herb": "茜草",
+    "code": "ZGB2025-74",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "荆芥",
+    "herb": "荆芥",
+    "code": "ZGB2025-72",
+    "date": "2026-08-22",
+    "batch": "2025年",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html"
+  },
+  {
+    "name": "艾叶",
+    "herb": "艾叶",
+    "code": "ZGB2026-72",
+    "date": "2027-07-15",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "灯心草",
+    "herb": "灯心草",
+    "code": "ZGB2026-74",
+    "date": "2027-07-15",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "荷叶",
+    "herb": "荷叶",
+    "code": "ZGB2026-73",
+    "date": "2027-07-15",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "炒芥子",
+    "herb": "芥子",
+    "code": "ZGB2026-68",
+    "date": "2027-07-15",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "肉苁蓉",
+    "herb": "肉苁蓉",
+    "code": "ZGB2026-75",
+    "date": "2027-07-15",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "白茅根",
+    "herb": "白茅根",
+    "code": "ZGB2026-76",
+    "date": "2027-07-15",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "焦稻芽",
+    "herb": "稻芽",
+    "code": "ZGB2026-69",
+    "date": "2027-07-15",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "炒苦杏仁",
+    "herb": "苦杏仁",
+    "code": "ZGB2026-67",
+    "date": "2027-07-15",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "燀苦杏仁",
+    "herb": "苦杏仁",
+    "code": "ZGB2026-66",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "柏子仁",
+    "herb": "柏子仁",
+    "code": "ZGB2026-60",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "炒葶苈子",
+    "herb": "葶苈子",
+    "code": "ZGB2026-64",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "草豆蔻",
+    "herb": "草豆蔻",
+    "code": "ZGB2026-61",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "苦杏仁",
+    "herb": "苦杏仁",
+    "code": "ZGB2026-65",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "沙苑子",
+    "herb": "沙苑子",
+    "code": "ZGB2026-62",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "燀桃仁",
+    "herb": "桃仁",
+    "code": "ZGB2026-70",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "炒桃仁",
+    "herb": "桃仁",
+    "code": "ZGB2026-71",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "麸炒苍术",
+    "herb": "苍术",
+    "code": "ZGB2026-80",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "苍术",
+    "herb": "苍术",
+    "code": "ZGB2026-79",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "白术",
+    "herb": "白术",
+    "code": "ZGB2026-78",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "白芷",
+    "herb": "白芷",
+    "code": "ZGB2026-77",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  },
+  {
+    "name": "葶苈子",
+    "herb": "葶苈子",
+    "code": "ZGB2026-63",
+    "date": "2027-07-16",
+    "batch": "2026年第1批",
+    "url": "https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html"
+  }
+]

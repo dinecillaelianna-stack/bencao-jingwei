@@ -12,8 +12,13 @@ export type Rules={
  groups:{type:string;left:string[];right:string[]}[]
  pregnant:Record<string,string[]>;controlled:string[];related:string[][];aliases:Record<string,string>
 }
-export type Data={herbs:Herb[];formulas:Formula[];pairs:Edge[];sources:Record<string,string>;rules:Rules}
+export type Passage={label:string;symptoms:string[];pulse:string[]}
+export type Pattern={id:string;symptoms:string[];pulse:string[];passages?:Passage[];source:string;url:string}
+export type Profile={name:string;origin:string;part:string;processing:string;indications:string[];caution:string;source:string}
+export type Standard={name:string;herb:string;code:string;date:string;batch:string;url:string}
+export type Data={standards:Standard[];patterns:Pattern[];profiles:Profile[];herbs:Herb[];formulas:Formula[];pairs:Edge[];sources:Record<string,string>;rules:Rules}
 export type Idea={names:string[];path:string[];complement:string;risk:string;status:'未验证理论猜想';coverage:'基于当前语料未见记载'}
+export const cycles=['木生火','火生土','土生金','金生水','水生木','木克土','土克水','水克火','火克金','金克木']
 export const elements=['木','火','土','金','水']
 export const flavors='酸苦甘辛咸淡涩'.split('')
 export const organs='肝 胆 心 小肠 脾 胃 肺 大肠 肾 膀胱 心包 三焦'.split(' ')

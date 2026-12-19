@@ -1,0 +1,24 @@
+name: Publish 本草经纬 v1.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v1.1.0.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'dinecillaelianna-stack/bencao-jingwei'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the offline HTML and publish v1.1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/dist/index.html?ref=$GITHUB_SHA" > bencao-jingwei.html
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/releases/v1.1.0.md?ref=$GITHUB_SHA" > notes.md
+          echo '7c32f29e4d07eca4f870febe8d3ce4c6d6385e4c194ca58387f97577cfae1d4b  bencao-jingwei.html' | sha256sum --check -
+          gh release create v1.1.0 bencao-jingwei.html --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '本草经纬 v1.1.0 · 五行导图与方证溯源' --notes-file notes.md --latest

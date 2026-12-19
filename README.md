@@ -1,18 +1,57 @@
 # 本草经纬 · 本地中医药知识图谱
 
-## [要使用就下载这个 → 本草经纬离线网页版（HTML）](https://github.com/dinecillaelianna-stack/bencao-jingwei/releases/latest/download/bencao-jingwei.html)
+## [要使用就下载这个 → 本草经纬 v1.1.0 离线网页（HTML，约 752 KB）](https://github.com/dinecillaelianna-stack/bencao-jingwei/releases/download/v1.1.0/bencao-jingwei.html)
 
 只需下载 **bencao-jingwei.html**，双击即可在浏览器里打开，推荐使用 Chrome 或 Edge。无需安装、启动服务或下载源码。内置图谱和沙盒可离线使用，打开外部文献链接需要联网。
 
 [备用下载入口](dist/index.html) · 在文件页点击右上角的 **Download raw file**，保存为 `index.html` 后双击打开。
 
-**项目持续更新** · 离线可用 · 无需数据库
+**项目持续更新** · [本次更新说明](releases/v1.1.0.md) · [所有版本](https://github.com/dinecillaelianna-stack/bencao-jingwei/releases)
 
 从一味黄芪出发，能查到哪些经典方？沿着图谱上的连线，可以查看当归补血汤的组成，再追溯到《内外伤辨惑论》。本草经纬把药性、配伍关系和经典方剂放在一张交互图谱中，支持按性味、归经和典籍检索，也能在配伍沙盒中查看禁忌提示和理论推演依据。
 
 当前版本收录 **654 条药材记录、100 首经典方剂**。后续将持续补充资料来源、完善配伍规则和交互体验。
 
 **本系统仅用于中医药知识图谱学习、检索与理论推演，猜想结果未经临床验证，严禁作为实际用药或处方依据。**
+
+## v1.1.0 更新 · 五行导图与方证溯源
+
+新增树状五行导图、616 条药材档案和 67 条饮片标准索引。100 首经典方可按证候检索，其中 15 首摘录了明确脉象。
+
+- 在左侧展开木、火、土、金、水或未定，选择药名。主属并列的药材出现在各自分支，合计可能大于药名总数。点分支标题查看全部，点加减号展开或折叠。上方路径可返回，右上角可转入关系网络。
+- 从黄芪打开「同方共现」中的当归，可查到 6 首同方。计数限于当前方库的同名组成，含制法另见、或用项，同一首只计一次。点击「当归补血汤」核对目录第 51 项。配伍记录与五行生克分开展示，只有主属唯一才显示生克方向，五行生克不能证明用药安全或药效。
+- 在搜索栏输入「无汗 脉浮紧」，用空格检索同一段的证候与脉象。经典方库可筛选有脉象摘词的条目。输入「炒苦杏仁」可单独查看饮片标准，索引不会给炮制品套用原药属性。
+- 本版未覆盖全部在售中药、地方标准、条内饮片及配方颗粒。增补的 67 条为[2025 年](https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670879.html)与[2026 年第 1 批](https://mpa.jl.gov.cn/zxfw_84842/gsgg/ypzcgsgg/202607/t20260727_9670881.html)国家中药饮片炮制规范目录记录，涉及 53 个现有药材索引，不重复计入药名数。code 是批件号，date 照录目录实施日期。“未到实施日”按本机日期提示，不表示市场流通或现行有效状态。
+
+### 新增字段和出处
+
+| 数据 | 核对范围 |
+|---|---|
+| `data/profiles.json` | 616 条药材档案，其中 615 条含基原，596 条含部位或形态，477 条含炮制关键词，610 条含主治摘词。自动提取自现有 OpenPhar 转录快照，未逐字人工校勘。主治仅摘首个匹配分句中至多六个词组。炮制词无操作顺序含义。 |
+| `data/patterns.json` | [第一批经典名方目录](https://zyj.beijing.gov.cn/sy/wxxw/201912/t20191219_1320497.html) 100 首的证候检索词。15 首摘到明确脉象，12 首按不同条文或语义片段分开。未摘录不代表原书没有，词条可能省略前后条件。检索不用于患者诊断或处方推荐。 |
+| `data/standards.json` | 仅用于饮片名与批件号检索。品名、关联药名、批件号、目录实施日期、批次、原表链接分别用 name、herb、code、date、batch、url。 |
+| `src/tree.ts`、`src/tree.css` | 分类目录、按条检索、药材与方剂分支、连接线、窄屏排版。 |
+
+使用 Python 3.10 以上版本可选复核。重建档案需要与基础库相同的药典 JSON-LD 快照，后两项检查默认直连官方网页，日常使用、离线构建与测试不需要下载。
+
+```sh
+python tools/profiles.py /path/to/chp-2025.jsonld
+python tools/patterns.py --check
+python tools/standards.py --check
+```
+
+### 扩充档案和方证
+
+先导入对应 herbs 或 formulas，随后导入 profiles 或 patterns。两者支持 JSON 数组与 CSV，先加 `--dry-run` 检查，正式合并时去掉该参数。
+
+```sh
+npm run import -- profiles my-profiles.csv --dry-run
+npm run import -- patterns my-patterns.json --dry-run
+npm run check
+```
+
+- profiles 以 name 对应已有药名，source 与该药来源链接一致。origin、part、processing、caution 用字符串，indications 用字符串数组或竖线分隔。缺项保留空。
+- patterns 以 id 对应方剂，source、url 与方剂的 locator、url 一致。symptoms、pulse 按原文摘词，缺失用空数组。若有多段，passages 为包含 label、symptoms、pulse 的数组，顶层两个词表必须分别是各段去重并集。CSV 中 passages 使用带引号的 JSON，含多段时推荐使用 JSON 文件。
 
 ## 打开应用
 

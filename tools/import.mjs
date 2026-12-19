@@ -23,10 +23,11 @@ export function csv(input){
  return table.map((r,i)=>{if(r.length!==headers.length)throw Error('CSV 行宽异常 '+(i+2));return Object.fromEntries(headers.map((h,j)=>[h,r[j]]))})
 }
 const arr=v=>Array.isArray(v)?v:v?String(v).split(/[|、]/).map(x=>x.trim()).filter(Boolean):[]
-const identity=(kind,r)=>kind==='herbs'?normalize(r.name):kind==='formulas'?r.id:pairKey(r.source_herb,r.target_herb)+'|'+r.relation_type
+const identity=(kind,r)=>['herbs','profiles'].includes(kind)?normalize(r.name):['formulas','patterns'].includes(kind)?r.id:pairKey(r.source_herb,r.target_herb)+'|'+r.relation_type
 export function merge(ext,kind,rows,replace=false){
- if(!['herbs','pairs','formulas'].includes(kind)||!Array.isArray(rows)||!rows.length)throw Error('需要 herbs / formulas / pairs 和非空数组')
+ if(!['herbs','pairs','formulas','profiles','patterns'].includes(kind)||!Array.isArray(rows)||!rows.length)throw Error('需要 herbs / formulas / pairs / profiles / patterns 和非空数组')
  const next=structuredClone(ext),base=read(kind)
+ next[kind]??=[]
  const names=new Map(dataset(ext).herbs.flatMap(h=>[h.name,...h.aliases].map(a=>[normalize(a),h.name])))
  const canon=s=>names.get(normalize(s))??s
  const stats={added:0,skipped:0,updated:0},seen=new Set()
@@ -41,6 +42,13 @@ export function merge(ext,kind,rows,replace=false){
      Object.assign(r,{mechanism:r.mechanism||'待核实',effect:r.effect||'待核实',chapter:r.chapter||'待核实',roleURL:r.roleURL||''})
      r.members=arr(members).map(m=>typeof m==='string'?{herb:canon(m),original:m,kind:'原方',role:'待核实'}:{herb:canon(m.herb),original:m.original||m.herb,kind:m.kind||'原方',role:m.role||'待核实'})
      delete r.herbs
+   }else if(kind==='profiles'){
+     r.name=canon(r.name)
+     r.indications=arr(r.indications)
+     for(const k of ['origin','part','processing','caution'])r[k]??=''
+   }else if(kind==='patterns'){
+     r.symptoms=arr(r.symptoms);r.pulse=arr(r.pulse)
+     if(typeof r.passages==='string')r.passages=r.passages?JSON.parse(r.passages):undefined
    }else{
      r.source_herb=canon(r.source_herb);r.target_herb=canon(r.target_herb)
    }
@@ -62,7 +70,7 @@ export function merge(ext,kind,rows,replace=false){
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [kind,file,...args]=process.argv.slice(2)
- if(!file||args.some(a=>!['--replace','--dry-run'].includes(a)))throw Error('npm run import -- herbs|formulas|pairs 文件.json或.csv [--dry-run] [--replace]')
+ if(!file||args.some(a=>!['--replace','--dry-run'].includes(a)))throw Error('npm run import -- herbs|formulas|pairs|profiles|patterns 文件.json或.csv [--dry-run] [--replace]')
  const input=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')
  const records=/\.csv$/i.test(file)?csv(input):JSON.parse(input)
  const {next,stats}=merge(read('extensions'),kind,records,args.includes('--replace'))

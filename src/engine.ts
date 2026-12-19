@@ -1,14 +1,17 @@
-import {derive,elements,normalize,pairsOf,pairKey} from './model.ts'
+import {derive,cycles,elements,normalize,pairsOf,pairKey} from './model.ts'
 import type {Data,Edge,Herb,Formula,Idea} from './model.ts'
 const inter=(a:string[],b:string[])=>a.some(x=>b.includes(x))
 const opposes=(a:string,b:string,x:RegExp,y:RegExp)=>x.test(a)&&y.test(b)||x.test(b)&&y.test(a)
 const add=<T>(m:Map<string,T[]>,k:string,v:T)=>{const arr=m.get(k)??[];arr.push(v);m.set(k,arr)}
-export const version='1.0'
+export const version='1.1'
 export function createGraph(data:Data){
  const {rules,formulas,pairs,herbs,sources}=data
  const byName=new Map(herbs.map(h=>[h.name,h]))
  const byId=new Map(formulas.map(f=>[f.id,f]))
  const ontology=new Map(herbs.map(h=>[h.name,derive(h)]))
+ const profiles=new Map(data.profiles.map(v=>[v.name,v]))
+ const patterns=new Map(data.patterns.map(v=>[v.id,v]))
+ const shared=new Map<string,Map<string,Formula[]>>()
  const lookup=new Map<string,string>()
  const families=new Map<string,string>()
  const references=new Map<string,Formula[]>()
@@ -42,7 +45,7 @@ export function createGraph(data:Data){
  })
  for(const p of pairs)index(p)
  // 按正文的不宜同用名单建立显式边，双向拦截，保留来源。
- for(const h of herbs)for(const match of h.notes.matchAll(/不宜与([^。；]+?)同用/g)){
+ for(const h of herbs)for(const match of (h.notes+'。'+(profiles.get(h.name)?.caution||'')).matchAll(/不宜与([^。；]+?)同用/g)){
    for(const word of match[1].split('、')){
      const b=resolve(word)
      if(!b||b===h.name)continue
@@ -56,11 +59,26 @@ export function createGraph(data:Data){
    const items=f.members.map(m=>m.herb)
    for(const n of new Set(items))add(exact,n,f)
    for(const n of new Set(items.map(family)))add(references,n,f)
-   for(const [a,b] of pairsOf(items))known.add(familyKey(a,b))
+   for(const [a,b] of pairsOf(items)){
+     known.add(familyKey(a,b))
+     // 仅统计相同药名的组成记录，出现次数不参与安全判断。
+     for(const [x,y] of [[a,b],[b,a]]){
+       if(!shared.has(x))shared.set(x,new Map())
+       add(shared.get(x)!,y,f)
+     }
+   }
  }
  const pairEdges=(a:string,b:string)=>indexed.get(pairKey(a,b))??[]
  const isKnown=(a:string,b:string)=>known.has(familyKey(a,b))
  const isDenied=(a:string,b:string)=>denied.has(familyKey(a,b))
+ function occurrences(name:string){
+   return [...(shared.get(name)??[])].map(([peer,forms])=>({peer,forms})).sort((a,b)=>b.forms.length-a.forms.length)
+ }
+ function cycleOf(a:string,b:string){
+   const u=ontology.get(a),v=ontology.get(b)
+   if(u?.primary.length!==1||v?.primary.length!==1)return
+   return cycles.find(t=>t[0]===u.main&&t[2]===v.main||t[0]===v.main&&t[2]===u.main)
+ }
  function theory(a:string,b:string){
    const x=byName.get(a)!,y=byName.get(b)!,u=ontology.get(a)!,v=ontology.get(b)!
    const result:Edge[]=[]
@@ -69,8 +87,9 @@ export function createGraph(data:Data){
    if(opposes(u.movement,v.movement,/^升浮$/,/^沉降$/))push('升降相逆',a+u.movement+'，'+b+v.movement)
    if(opposes(x.action,y.action,/燥湿|燥痰/,/润|生津/))push('燥润相抵','功效摘要同时命中燥湿或燥痰与润养或生津')
    if(opposes(x.action,y.action,/补|益气|滋阴/,/泻下|泻火|通便|攻积/))push('补泻相反','功效摘要同时命中补益和泻下、泻火或通便')
-   const ko=['木土','土水','水火','火金','金木'].find(k=>[u.main+v.main,v.main+u.main].includes(k))
-   if(ko&&u.primary.length===1&&v.primary.length===1)push('五行相克','单一主属按五行模型形成'+ko[0]+'克'+ko[1])
+   const cycle=cycleOf(a,b)
+   if(cycle)result.push({source_herb:a,target_herb:b,relation_type:'五行相'+cycle[1],severity:'制衡',
+     mechanism:a+'主属'+u.main+'，'+b+'主属'+v.main+'。按单一主属推导为'+cycle+'。仅描述五行方向，不能据此判断合用效果或禁忌。',citation:sources.cycle})
    return result
  }
  function check(input:string[],pregnancy=false){
@@ -81,7 +100,8 @@ export function createGraph(data:Data){
    const conflicts=combos.filter(([a,b])=>isDenied(a,b))
    const warnings=names.flatMap(n=>{
      const h=byName.get(n)!
-     return [high.has(n)?n+' · 毒性标识或重点排除表':'',preg.has(n)?n+' · 妊娠'+preg.get(n):'',h.notes?n+' · '+h.notes:'',!h.no&&!h.reviewed?n+' · 资料未核实':''].filter(Boolean)
+     const extra=profiles.get(n)?.caution
+     return [extra&&extra!==h.notes?n+' · '+extra:'',high.has(n)?n+' · 毒性标识或重点排除表':'',preg.has(n)?n+' · 妊娠'+preg.get(n):'',h.notes?n+' · '+h.notes:'',!h.no&&!h.reviewed?n+' · 资料未核实':''].filter(Boolean)
    })
    const matches=names.length?formulas.filter(f=>names.every(n=>f.members.some(m=>m.herb===n))):[]
    const related=names.length?formulas.filter(f=>!matches.includes(f)&&names.every(n=>f.members.some(m=>family(m.herb)===family(n)))):[]
@@ -90,7 +110,7 @@ export function createGraph(data:Data){
    return {names,hits,conflicts,blocked,warnings,matches,related,partial,balances:combos.flatMap(([a,b])=>theory(a,b))}
  }
  // 保守输出池。来源不足、特殊人群警示、已标毒性或存在注意条目的记录不参与推演。
- const eligible=new Set(herbs.filter(h=>h.no>0&&h.evidence_level.startsWith('B')&&!high.has(h.name)&&!preg.has(h.name)&&!h.notes&&h.toxicity==='未标明'&&
+ const eligible=new Set(herbs.filter(h=>h.no>0&&h.evidence_level.startsWith('B')&&!high.has(h.name)&&!preg.has(h.name)&&!h.notes&&!profiles.get(h.name)?.caution&&h.toxicity==='未标明'&&
     h.action&&h.channels.length&&h.flavor.length&&['平','温','凉','寒'].includes(h.qi)&&ontology.get(h.name)!.primary.length===1&&
     !/虫|攻下|峻|堕胎|催产|杀|涌吐|外用|破血/.test(h.action)&&!/大寒|大热/.test(h.nature)).map(h=>h.name))
  function allowed(ns:string[]){
@@ -98,7 +118,7 @@ export function createGraph(data:Data){
    for(let i=0;i<ns.length;i++)for(let j=0;j<i;j++)if(family(ns[i])===family(ns[j])||isDenied(ns[i],ns[j])||isKnown(ns[i],ns[j]))return false
    return true
  }
- const links=['木生火','火生土','土生金','金生水','水生木']
+ const links=cycles.slice(0,5)
  function infer(ns:string[]):Idea|null{
    if(!allowed(ns))return null
    const p=ns.map(n=>ontology.get(n)!), items=ns.map(n=>byName.get(n)!)
@@ -129,6 +149,6 @@ export function createGraph(data:Data){
    }
    return out.slice(0,5)
  }
- return {data,byName,byId,ontology,exact,references,edges,adj,pairEdges,resolve,family,check,theory,known,isDenied,isKnown,high,preg,eligible,allowed,infer,generate}
+ return {data,patterns,profiles,occurrences,cycleOf,byName,byId,ontology,exact,references,edges,adj,pairEdges,resolve,family,check,theory,known,isDenied,isKnown,high,preg,eligible,allowed,infer,generate}
 }
 export type Graph=ReturnType<typeof createGraph>
